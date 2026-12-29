@@ -9,32 +9,86 @@ console, VPN mesh, or DNS stack.
 | Output | Purpose |
 |--------|---------|
 | `nixosModules.default` | Enable the center and security options |
-| `packages.default` | Agent + UI launcher |
+| `packages.default` | Agent + UI launcher + all tools |
 | `nixosConfigurations.demo` | Optional `build-vm` smoke host |
+| `devShells.default` | Development tools (testing, formatting) |
 
 ## Pieces
 
-1. **NixOS module** — `securityCenter.*` options, profiles, managed state import
-2. **Local agent** — localhost HTTP API, status reads, safe desired-state writes
-3. **UI** — five panels + home traffic lights (Network, Updates, Hardening, Identity, Visibility)
-4. **Docs** — stranger-friendly install for flakes and classic NixOS
+1. **NixOS module** — Declarative options for firewall, hardening, SSH, updates, audit
+2. **Three profiles** — baseline, balanced, hardened with sensible defaults
+3. **Local agent** — Python HTTP API (localhost only), security state collection
+4. **Dashboard UI** — Six security area panels, light/dark mode, real-time refresh
+5. **Full documentation** — USAGE, ARCHITECTURE, TROUBLESHOOTING, examples
+6. **Tests and examples** — Integration tests, unit tests, config examples
 
 ## Profiles
 
-- `baseline` — firewall on, sensible SSH defaults, UI
-- `balanced` — baseline + AppArmor when available + light sysctls + fail2ban
-- `hardened` — stricter sysctls, tighter SSH, auditd, fewer open services
+### Baseline
+- Firewall enabled
+- SSH keys only, no password auth, no root login
+- No AppArmor, auditd, or fail2ban
+- Minimal overhead
+- Use for: Testing, isolated environments, minimal installs
+
+### Balanced (recommended)
+- Firewall enabled
+- SSH hardened as above
+- AppArmor enabled
+- fail2ban enabled for SSH/HTTP
+- Moderate sysctls for security without impact
+- Good balance of security and usability
+- Use for: Desktops, workstations, most servers
+
+### Hardened
+- All balanced features
+- Strict kernel hardening sysctls (25+ parameters)
+- auditd for audit trail
+- Maximum SSH restrictions
+- No TCP/X11 forwarding
+- Use for: High-security environments, sensitive workloads
+
+## Six security areas
+
+| Area | What | How | UI shows |
+|------|------|-----|----------|
+| Network | Firewall state, listening ports | systemd service checks, `ss` output | Active/inactive, port list |
+| Updates | NixOS generation, age, version | `nixos-version`, generation count | Current version, generation # |
+| Hardening | Profiles, AppArmor, fail2ban, SSH, sysctls | systemd unit checks, /etc config | Active services, settings |
+| Identity | Secure Boot, TPM, SSH host fingerprint | /sys files, `ssh-keygen`, `bootctl` | Presence indicators, fingerprint |
+| Visibility | Audit daemon, fail2ban, auth failures | systemd units, journalctl auth logs | Active status, recent failures |
+| Custom | SSH port, automatic updates | Custom options in profile | Settings values |
 
 ## Security model
 
-- Agent and UI bind to **localhost only** by default
-- No private keys or secret values in the UI
-- Config changes go through managed state + normal NixOS rebuild
-- No remote admin surface in v1
+- **Agent localhost-only** — Binds 127.0.0.1:9270 only; no firewall exposure
+- **No secrets in UI** — API rejects privateKey/secret/password/token fields
+- **Declarative config** — All settings via `securityCenter.*` options; NixOS rebuild to apply
+- **No auto-changes** — UI shows state and can save desired intent; rebuild is manual
+- **Minimal surface** — Agent runs as dedicated user, strict systemd sandbox
+
+## Desired state
+
+UI can save a local "desired" JSON file with intended configuration. This is **not** applied automatically; it’s a planning tool. Users review the desired state, update their NixOS config manually, and rebuild. This keeps the security model simple and predictable.
 
 ## Not in v1
 
 - Fleet / multi-host consoles
-- Vendor DNS filters, personal dns-lock, or mesh VPN as required deps
-- CVE databases, packet capture, MITM tooling
-- Anything that only works on a specific hostname or home path
+- Remote administration API
+- Automatic config application
+- CVE tracking or patch advisory
+- Packet capture, MITM tooling
+- Personal DNS filters, VPN, mesh as dependencies
+- Anything specific to one person’s setup
+
+## Success criteria (v1 MVP)
+
+- ✅ Works for any NixOS system
+- ✅ Three profiles with sensible defaults
+- ✅ Six security areas with real data
+- ✅ Dashboard UI with light/dark mode
+- ✅ Localhost-only agent with no exposed secrets
+- ✅ All documentation for strangers
+- ✅ Demo VM and examples
+- ✅ All tests pass
+- ✅ No personal dependencies

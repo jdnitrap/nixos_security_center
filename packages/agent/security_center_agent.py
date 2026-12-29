@@ -48,24 +48,28 @@ def bool_file(path: str) -> bool | None:
         return None
 
 
-def listening_ports() -> list[dict[str, str]]:
+def listening_ports() -> list[dict[str, Any]]:
     code, out, _ = run(["ss", "-tulpn"])
     if code != 0:
         return []
-    rows: list[dict[str, str]] = []
+    rows: list[dict[str, Any]] = []
     for line in out.splitlines()[1:]:
         parts = line.split()
         if len(parts) < 5:
             continue
         local = parts[4]
+        proto = parts[0]
+        state = parts[1] if proto.startswith("tcp") else "listen" if proto.startswith("udp") else ""
+
         rows.append(
             {
-                "proto": parts[0],
-                "state": parts[1] if parts[0].startswith("tcp") else "",
+                "proto": proto,
+                "state": state,
                 "local": local,
+                "port": local.split(":")[-1] if ":" in local else "unknown",
             }
         )
-    return rows[:80]
+    return rows[:100]
 
 
 def firewall_status() -> dict[str, Any]:
@@ -198,6 +202,24 @@ def custom_status(profile: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def summary_status(status: dict[str, Any]) -> dict[str, Any]:
+    """Quick summary of overall security posture."""
+    lights = status.get("lights", {})
+    ok_count = sum(1 for v in lights.values() if v == "ok")
+    warn_count = sum(1 for v in lights.values() if v == "warn")
+    bad_count = sum(1 for v in lights.values() if v == "bad")
+
+    overall = "ok" if bad_count == 0 and warn_count <= 1 else "warn" if bad_count == 0 else "bad"
+
+    return {
+        "overall": overall,
+        "ok": ok_count,
+        "warn": warn_count,
+        "bad": bad_count,
+        "totalAreas": len(lights),
+    }
+
+
 def area_lights(status: dict[str, Any]) -> dict[str, str]:
     """Return ok | warn | bad for each area."""
     fw = status["network"]["serviceActive"]
@@ -243,6 +265,7 @@ def build_status(state_dir: Path) -> dict[str, Any]:
         "custom": custom_status(profile),
     }
     status["lights"] = area_lights(status)
+    status["summary"] = summary_status(status)
     return status
 
 

@@ -242,7 +242,7 @@ in
 
       (mkIf strictSysctl {
         boot.kernel.sysctl = {
-          "kernel.kptr_restrict" = mkDefault 2;
+          "kernel.kptr_restrict" = lib.mkForce 2;
           "kernel.dmesg_restrict" = mkDefault 1;
           "kernel.unprivileged_bpf_disabled" = mkDefault 1;
           "kernel.unprivileged_userns_clone" = mkDefault 0;

@@ -43,10 +43,18 @@ function renderPanel(name, data) {
 
 async function refresh() {
   const healthEl = document.getElementById("health");
+  const summaryEl = document.getElementById("summary-status");
   try {
     const health = await getJSON("/api/health");
     healthEl.textContent = health.ok ? "Agent healthy" : "Agent reported not ok";
     statusCache = await getJSON("/api/status");
+
+    // Update summary status
+    const summary = statusCache.summary || {};
+    const summaryText = `${summary.ok}/${summary.totalAreas} areas · ${summary.warn} warnings`;
+    summaryEl.textContent = summaryText;
+    summaryEl.className = `state-${summary.overall || "warn"}`;
+
     renderLights(statusCache.lights);
     renderPanel(activePanel, statusCache);
     const profile = statusCache.profile && statusCache.profile.profile;
@@ -58,6 +66,7 @@ async function refresh() {
     );
   } catch (err) {
     healthEl.textContent = String(err);
+    summaryEl.textContent = "error";
   }
 }
 

@@ -53,6 +53,12 @@ h1 {
   font-size: 0.9rem;
 }
 
+#summary-status {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
 main {
   max-width: 960px;
   margin: 0 auto;

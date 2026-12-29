@@ -80,6 +80,40 @@
               machine.succeed("curl -fsS http://127.0.0.1:9270/api/status | grep -q firewall")
             '';
           };
+
+          profile-baseline = pkgs.testers.nixosTest {
+            name = "security-center-baseline-profile";
+            nodes.machine =
+              { ... }:
+              {
+                imports = [ self.nixosModules.default ];
+                securityCenter.enable = true;
+                securityCenter.profile = "baseline";
+                securityCenter.ui.enable = true;
+                virtualisation.memorySize = 1024;
+              };
+            testScript = ''
+              machine.wait_for_unit("multi-user.target")
+              machine.succeed("curl -fsS http://127.0.0.1:9270/api/status | grep -q baseline")
+            '';
+          };
+
+          profile-hardened = pkgs.testers.nixosTest {
+            name = "security-center-hardened-profile";
+            nodes.machine =
+              { ... }:
+              {
+                imports = [ self.nixosModules.default ];
+                securityCenter.enable = true;
+                securityCenter.profile = "hardened";
+                securityCenter.ui.enable = true;
+                virtualisation.memorySize = 1024;
+              };
+            testScript = ''
+              machine.wait_for_unit("multi-user.target")
+              machine.succeed("curl -fsS http://127.0.0.1:9270/api/status | grep -q hardened")
+            '';
+          };
         }
       );
 
