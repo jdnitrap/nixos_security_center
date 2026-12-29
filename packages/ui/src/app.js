@@ -1,4 +1,4 @@
-const AREAS = ["network", "updates", "hardening", "identity", "visibility"];
+const AREAS = ["network", "updates", "hardening", "identity", "visibility", "custom"];
 
 let statusCache = null;
 let activePanel = "network";
@@ -36,6 +36,7 @@ function renderPanel(name, data) {
     hardening: "Hardening",
     identity: "Secrets & identity",
     visibility: "Threat visibility",
+    custom: "Custom settings",
   };
   panel.innerHTML = `<h2>${titles[name] || name}</h2><pre>${pretty(block)}</pre>`;
 }

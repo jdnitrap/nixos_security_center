@@ -24,6 +24,8 @@ let
       hardening.strictSysctl = false;
       hardening.sshPasswordAuth = false;
       hardening.sshRootLogin = false;
+      custom.sshPort = 22;
+      custom.automaticUpdates = false;
     };
     balanced = {
       network.firewallEnable = true;
@@ -33,6 +35,8 @@ let
       hardening.strictSysctl = false;
       hardening.sshPasswordAuth = false;
       hardening.sshRootLogin = false;
+      custom.sshPort = 22;
+      custom.automaticUpdates = false;
     };
     hardened = {
       network.firewallEnable = true;
@@ -42,6 +46,8 @@ let
       hardening.strictSysctl = true;
       hardening.sshPasswordAuth = false;
       hardening.sshRootLogin = false;
+      custom.sshPort = 22;
+      custom.automaticUpdates = false;
     };
   };
 
@@ -145,12 +151,28 @@ in
         description = "Allow the agent to summarize recent authentication failures from the journal.";
       };
     };
+
+    custom = {
+      sshPort = mkOption {
+        type = types.port;
+        default = 22;
+        description = "SSH port for the host.";
+      };
+      automaticUpdates = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Enable automatic system updates.";
+      };
+    };
   };
 
   config = mkIf cfg.enable (
     let
       firewallEnable =
-        if cfg.network.firewallEnable != null then cfg.network.firewallEnable else selected.network.firewallEnable;
+        if cfg.network.firewallEnable != null then
+          cfg.network.firewallEnable
+        else
+          selected.network.firewallEnable;
       apparmor =
         if cfg.hardening.apparmor != null then cfg.hardening.apparmor else selected.hardening.apparmor;
       auditd = if cfg.hardening.auditd != null then cfg.hardening.auditd else selected.hardening.auditd;
@@ -182,10 +204,21 @@ in
 
         services.fail2ban.enable = mkDefault fail2ban;
 
+        services.openssh.enable = true;
+        services.openssh.ports = [ cfg.custom.sshPort ];
         services.openssh.settings = {
           PasswordAuthentication = mkDefault sshPasswordAuth;
           PermitRootLogin = mkDefault (if sshRootLogin then "yes" else "no");
+          X11Forwarding = false;
+          AllowAgentForwarding = false;
+          AllowTcpForwarding = false;
+          Compression = false;
+          ClientAliveInterval = 300;
+          ClientAliveCountMax = 2;
         };
+
+        system.autoUpgrade.enable = cfg.custom.automaticUpdates;
+        system.autoUpgrade.allowReboot = false;
 
         environment.etc."security-center/profile.json".text = builtins.toJSON {
           profile = cfg.profile;
@@ -212,14 +245,31 @@ in
           "kernel.kptr_restrict" = mkDefault 2;
           "kernel.dmesg_restrict" = mkDefault 1;
           "kernel.unprivileged_bpf_disabled" = mkDefault 1;
+          "kernel.unprivileged_userns_clone" = mkDefault 0;
+          "kernel.yama.ptrace_scope" = mkDefault 2;
+          "vm.mmap_min_addr" = mkDefault 65536;
           "net.ipv4.conf.all.rp_filter" = mkDefault 1;
           "net.ipv4.conf.default.rp_filter" = mkDefault 1;
           "net.ipv4.conf.all.accept_redirects" = mkDefault 0;
           "net.ipv4.conf.default.accept_redirects" = mkDefault 0;
+          "net.ipv4.conf.all.secure_redirects" = mkDefault 0;
+          "net.ipv4.conf.default.secure_redirects" = mkDefault 0;
+          "net.ipv4.conf.all.send_redirects" = mkDefault 0;
+          "net.ipv4.conf.default.send_redirects" = mkDefault 0;
+          "net.ipv4.icmp_echo_ignore_all" = mkDefault 0;
+          "net.ipv4.icmp_echo_ignore_broadcasts" = mkDefault 1;
+          "net.ipv4.tcp_syncookies" = mkDefault 1;
+          "net.ipv4.tcp_timestamps" = mkDefault 0;
           "net.ipv6.conf.all.accept_redirects" = mkDefault 0;
           "net.ipv6.conf.default.accept_redirects" = mkDefault 0;
-          "net.ipv4.conf.all.send_redirects" = mkDefault 0;
-          "net.ipv4.tcp_syncookies" = mkDefault 1;
+          "net.ipv6.conf.all.accept_source_route" = mkDefault 0;
+          "net.ipv6.conf.default.accept_source_route" = mkDefault 0;
+          "net.ipv6.conf.all.accept_ra" = mkDefault 0;
+          "net.ipv6.conf.default.accept_ra" = mkDefault 0;
+          "fs.protected_hardlinks" = mkDefault 1;
+          "fs.protected_symlinks" = mkDefault 1;
+          "fs.protected_regular" = mkDefault 2;
+          "fs.protected_fifos" = mkDefault 2;
         };
       })
 

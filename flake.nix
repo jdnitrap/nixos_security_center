@@ -92,5 +92,30 @@
       };
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);
+
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShell {
+            buildInputs = with pkgs; [
+              nixfmt-rfc-style
+              nix-output-monitor
+              python3
+              python3Packages.pytest
+              python3Packages.black
+              python3Packages.ruff
+            ];
+            shellHook = ''
+              echo "NixOS Security Center dev shell"
+              echo "Run: nix flake check         (validate flake)"
+              echo "Run: nix build .#default      (build packages)"
+              echo "Run: nixos-rebuild build-vm --flake .#demo  (build demo VM)"
+            '';
+          };
+        }
+      );
     };
 }

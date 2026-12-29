@@ -175,8 +175,56 @@ footer {
   font-size: 0.85rem;
 }
 
+button {
+  transition: all 0.2s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+#refresh {
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+}
+
+.panel h2 {
+  font-size: 1.1rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+
+.panel pre {
+  margin: 0;
+  max-height: 70vh;
+}
+
 @media (max-width: 800px) {
   .lights {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lights:nth-child(5) {
+    grid-column: 1;
+  }
+
+  .tabs {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f7fa;
+    --panel: #ffffff;
+    --border: #d4dce6;
+    --fg: #1a1f2e;
+    --muted: #6b7a8c;
+  }
+
+  body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #eef2f8 100%);
   }
 }

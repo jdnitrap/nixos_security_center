@@ -184,6 +184,20 @@ def visibility_status() -> dict[str, Any]:
     }
 
 
+def custom_status(profile: dict[str, Any]) -> dict[str, Any]:
+    custom = profile.get("custom", {})
+    ssh_port = custom.get("sshPort", 22)
+
+    auto_update_configured = custom.get("automaticUpdates", False)
+    auto_update_active = unit_active("nixos-upgrade.service") or unit_active("nixos-upgrade.timer")
+
+    return {
+        "sshPort": ssh_port,
+        "automaticUpdatesConfigured": auto_update_configured,
+        "automaticUpdatesActive": auto_update_active,
+    }
+
+
 def area_lights(status: dict[str, Any]) -> dict[str, str]:
     """Return ok | warn | bad for each area."""
     fw = status["network"]["serviceActive"]
@@ -226,6 +240,7 @@ def build_status(state_dir: Path) -> dict[str, Any]:
         "hardening": hardening_status(profile),
         "identity": identity_status(),
         "visibility": visibility_status(),
+        "custom": custom_status(profile),
     }
     status["lights"] = area_lights(status)
     return status

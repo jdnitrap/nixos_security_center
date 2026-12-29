@@ -22,6 +22,10 @@
     enable = true;
     profile = "balanced";
     ui.enable = true;
+    custom = {
+      sshPort = 22;
+      automaticUpdates = false;
+    };
   };
 
   # OpenSSH on so SSH hardening options are meaningful in the demo.
@@ -38,7 +42,15 @@
   environment.systemPackages = with pkgs; [
     curl
     vim
+    htop
+    fastfetch
   ];
+
+  # Test user for SSH testing
+  users.users.testuser = {
+    isNormalUser = true;
+    hashedPassword = "*";
+  };
 
   virtualisation = {
     memorySize = 2048;
