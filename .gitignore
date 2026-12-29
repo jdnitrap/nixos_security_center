@@ -1,0 +1,10 @@
+result
+result-*
+.direnv
+.envrc
+*.qcow2
+.nixos-test
+__pycache__/
+*.pyc
+.vscode/
+.idea/

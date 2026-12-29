@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NixOS Security Center</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">◈</span>
+        <div>
+          <h1>NixOS Security Center</h1>
+          <p class="sub">Local posture dashboard · localhost only</p>
+        </div>
+      </div>
+      <button id="refresh" type="button">Refresh</button>
+    </header>
+
+    <main>
+      <section id="lights" class="lights" aria-label="Area status"></section>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" data-panel="network" class="active">Network</button>
+        <button type="button" data-panel="updates">Updates</button>
+        <button type="button" data-panel="hardening">Hardening</button>
+        <button type="button" data-panel="identity">Identity</button>
+        <button type="button" data-panel="visibility">Visibility</button>
+      </nav>
+
+      <section id="panel" class="panel card"></section>
+
+      <section class="card muted">
+        <h2>Desired state</h2>
+        <p>
+          Saves a local intent file. Applying changes still uses your normal
+          <code>securityCenter.*</code> options and <code>nixos-rebuild</code>.
+        </p>
+        <label>
+          Suggested profile
+          <select id="desired-profile">
+            <option value="baseline">baseline</option>
+            <option value="balanced">balanced</option>
+            <option value="hardened">hardened</option>
+          </select>
+        </label>
+        <button id="save-desired" type="button">Save desired profile</button>
+        <pre id="desired-out" class="code"></pre>
+      </section>
+    </main>
+
+    <footer>
+      <span id="health">…</span>
+      <span>No private keys or secrets are shown.</span>
+    </footer>
+    <script src="/app.js"></script>
+  </body>
+</html>
