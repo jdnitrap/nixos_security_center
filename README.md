@@ -61,9 +61,23 @@ security-center-ui
 
 ## Documentation
 
-- **[USAGE.md](USAGE.md)** — Installation, configuration, troubleshooting, examples
+**Start here:**
+- **[GETTING-STARTED.md](GETTING-STARTED.md)** — 30-second overview for new users
+- **[USAGE.md](USAGE.md)** — Installation, configuration, all options
+
+**Deep dives** (each security area):
+- **[NETWORK-STATUS.md](NETWORK-STATUS.md)** — Firewall, ports, security implications
+- **[HARDENING-STATUS.md](HARDENING-STATUS.md)** — AppArmor, fail2ban, auditd, SSH, sysctls
+- **[IDENTITY-STATUS.md](IDENTITY-STATUS.md)** — Secure Boot, TPM, SSH fingerprint
+- **[VISIBILITY-STATUS.md](VISIBILITY-STATUS.md)** — Audit daemon, login failures
+- **[UPDATES-STATUS.md](UPDATES-STATUS.md)** — NixOS versions, generations, upgrades
+
+**Reference:**
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — Design, components, extending, testing
-- **[PRODUCT.md](PRODUCT.md)** — Product vision and v1 scope
+- **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** — Common issues and solutions
+- **[FUTURE.md](FUTURE.md)** — Roadmap and vision
+- **[PRODUCT.md](PRODUCT.md)** — Product philosophy and scope
+- **[CHANGELOG.md](CHANGELOG.md)** — Version history
 
 ## What you get
 
